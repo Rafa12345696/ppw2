@@ -4,6 +4,7 @@
 import '../index.css';
 import TopBar from '../components/TopBar.astro';
 import AdminNav from '../components/AdminNav.astro';
+import AvisoConexion from '../components/islands/AvisoConexion.jsx';
 // PWA: etiqueta <link rel="manifest"> generada por @vite-pwa/astro
 import { pwaInfo } from 'virtual:pwa-info';
 
@@ -84,6 +85,8 @@ const imagenCompartir = new URL(imagen || '/imagenes/DonJulio70.png', Astro.site
   </head>
   <body>
     <a class="saltar no-imprimir" href="#contenido">Saltar al contenido</a>
+    <!-- P3-3: aviso cuando no hay internet (la pagina puede venir del cache) -->
+    <AvisoConexion client:load />
     {!sinCabecera && <div class="no-imprimir"><TopBar admin={admin} /></div>}
     {admin && <div class="no-imprimir"><AdminNav /></div>}
 

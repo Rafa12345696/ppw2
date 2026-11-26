@@ -224,6 +224,10 @@ legend { padding: 0; font-weight: 600; }
 .alerta-error { background: var(--c-error-fondo); color: var(--c-error); border-color: #f0c6cd; }
 .alerta-ok { background: var(--c-ok-fondo); color: var(--c-ok); border-color: #c5e0cc; }
 .alerta-aviso { background: var(--c-aviso-fondo); color: var(--c-aviso); border-color: #f0d9a8; }
+/* Aviso de conexion (P3-3): pegado arriba mientras no hay internet */
+.aviso-conexion { position: sticky; top: 0; z-index: 50; background: var(--c-aviso-fondo); color: var(--c-aviso); border-bottom: 1px solid #f0d9a8; padding: 10px 0; font-size: var(--t-sm); }
+.aviso-conexion-ok { background: var(--c-ok-fondo); color: var(--c-ok); border-bottom-color: #bfdcc8; }
+.aviso-conexion .enlace { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; min-height: 24px; }
 .alerta-info { background: var(--c-info-fondo); color: var(--c-info); border-color: #c8d9ec; }
 .alerta a { color: inherit; font-weight: 600; }
 

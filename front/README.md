@@ -32,7 +32,7 @@ SEO: `canonical` y Open Graph en `src/layouts/Base.astro`, JSON-LD `Product` en 
 - Manifiesto: `name`, `short_name`, `start_url` (`/tienda`), `scope`, `display: standalone`, `theme_color` (`--c-marca` #6b1d2a) y `background_color` (`--c-fondo` #ffffff).
 - Iconos en `public/icons/`: 192, 512 y maskable 512 (letra dentro del 80 % central).
 - Boton propio "Instalar app" con `beforeinstallprompt`: `src/components/islands/BotonInstalar.jsx`.
-- El Service Worker solo guarda estilos e iconos; el modo sin red es la practica P3-3.
+- Desde la P3-3 el Service Worker es propio (`src/sw.js`), ver abajo.
 
 Probar en local sin levantar el backend:
 
@@ -44,3 +44,18 @@ npm run preview
 ```
 
 Verificar: DevTools > Application > Manifest (seccion Installability sin errores) y el icono de instalar en la barra de direcciones.
+
+## Offline real (Practica P3-3)
+
+- Service Worker escrito a mano: `src/sw.js` (`@vite-pwa/astro` con `strategies: 'buildSW'` solo le inyecta la lista de archivos del build).
+- `install`: precache del shell (CSS, JS, iconos y `offline.html`) y de `/` y `/tienda`; luego `skipWaiting()`.
+- `activate`: borra los caches de versiones anteriores y `clients.claim()`.
+- `fetch`:
+  - **cache-first** para CSS, JS, iconos, fotos (Cloudinary) y letras;
+  - **network-first** para inicio, tienda, categoria, producto y carrito;
+  - **solo red** para admin, checkout, pagos, pedidos y cuenta (si no hay red, `offline.html`).
+- `public/offline.html`: respaldo cuando la pagina no esta guardada; lista lo que si se puede ver sin red.
+- `AvisoConexion.jsx`: barra "Sin conexion" con aviso de precios de la ultima visita.
+- Para publicar cambios del SW, subir `VERSION` en `src/sw.js`.
+
+Probar: `npm run build` y `npm run preview` (o el sitio publicado), visitar tienda y un producto, DevTools > Network > **Offline** y recargar.

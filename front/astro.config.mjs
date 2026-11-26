@@ -37,11 +37,15 @@ export default defineConfig({
           { src: '/icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      generateSW: {
-        // Por ahora solo se guardan los estilos y los iconos de la app.
-        // Las paginas NO se guardan: muestran stock y precios en vivo. El modo sin red es la practica P3-3.
-        globPatterns: ['_astro/*.css', 'icons/*.png', 'favicon.svg'],
-        navigateFallback: null,
+      // P3-3: Service Worker escrito a mano (src/sw.js). El plugin solo le inyecta la lista
+      // de archivos del build en self.__WB_MANIFEST para el precache del shell.
+      strategies: 'buildSW',
+      filename: 'sw.js',
+      buildSW: {
+        swSrc: 'src/sw.js',
+        globPatterns: ['_astro/*.{js,css}', 'icons/*.png'],
+        // los JS del panel de admin no van en el shell: el cliente no los usa sin red
+        globIgnores: ['_astro/Admin*.js', '_astro/adminUi*.js', '_astro/FormularioProducto*.js', '_astro/SubirImagen*.js'],
       },
     }),
   ],
