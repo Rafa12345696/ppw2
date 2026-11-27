@@ -1,0 +1,89 @@
+---
+// Ficha de producto en cualquier idioma (la usan /producto/[id] y /en/producto/[id])
+import Base from '../../layouts/Base.astro';
+import ProductoVivo from '../islands/ProductoVivo.jsx';
+import { graphqlFetchSSR } from '../../api.js';
+import { traductor, enlace } from '../../i18n/ui.js';
+
+const { lang = 'es', id } = Astro.props;
+const t = traductor(lang);
+
+const QUERY = `
+  query($id: ID!) {
+    productoPorId(id: $id) {
+      id
+      nombre
+      precio
+      precioAntes
+      premium
+      stock
+      descripcion
+      imagen
+      categoriaId
+      categoria { id nombre }
+    }
+  }
+`;
+
+let producto = null;
+let error = false;
+
+try {
+  const data = await graphqlFetchSSR(QUERY, { id });
+  producto = data?.productoPorId || null;
+} catch (e) {
+  error = true;
+}
+
+// Datos estructurados (JSON-LD Product): Google lee nombre, foto, precio y si hay existencias
+const jsonLd = producto && {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: producto.nombre,
+  sku: producto.id,
+  ...(producto.descripcion && { description: producto.descripcion }),
+  ...(producto.imagen && { image: new URL(producto.imagen, Astro.site ?? Astro.url).href }),
+  ...(producto.categoria && { category: producto.categoria.nombre }),
+  offers: {
+    '@type': 'Offer',
+    url: new URL(Astro.url.pathname, Astro.site ?? Astro.url).href,
+    price: producto.precio.toFixed(2),
+    priceCurrency: 'MXN',
+    availability: producto.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+    itemCondition: 'https://schema.org/NewCondition',
+  },
+};
+// "<" escapado para que un texto del producto no pueda cerrar la etiqueta <script>
+const jsonLdTexto = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : '';
+
+const descripcion = producto
+  ? producto.descripcion || t('producto.descripcion', { nombre: producto.nombre })
+  : undefined;
+---
+
+<Base lang={lang} titulo={producto?.nombre || t('producto.generico')} descripcion={descripcion} imagen={producto?.imagen} tipo={producto ? 'product' : 'website'}>
+  {jsonLd && <script is:inline slot="head" type="application/ld+json" set:html={jsonLdTexto} />}
+  <div class="contenedor pagina">
+    <nav class="migas" aria-label={t('migas.aria')}>
+      <ol>
+        <li><a href={enlace(lang, '/tienda')}>{t('migas.inicio')}</a></li>
+        {producto?.categoria && <li><a href={enlace(lang, `/categoria/${producto.categoria.id}`)}>{producto.categoria.nombre}</a></li>}
+        <li aria-current="page">{producto?.nombre || t('producto.generico')}</li>
+      </ol>
+    </nav>
+
+    {error && (
+      <div class="alerta alerta-error" role="alert">{t('producto.error')}</div>
+    )}
+
+    {!error && !producto && (
+      <div class="vacio">
+        <h1>{t('producto.noencontrado')}</h1>
+        <p>{t('producto.noencontrado.texto')}</p>
+        <a class="btn btn-neutro" href={enlace(lang, '/tienda')}>{t('producto.vercatalogo')}</a>
+      </div>
+    )}
+
+    {!error && producto && <ProductoVivo client:load lang={lang} producto={producto} />}
+  </div>
+</Base>

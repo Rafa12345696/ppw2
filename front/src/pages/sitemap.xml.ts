@@ -29,6 +29,9 @@ export const GET: APIRoute = async ({ site, url }) => {
     // si el backend no responde se entregan solo las paginas fijas
   }
 
+  // Version en ingles de las paginas del catalogo (P3-4)
+  rutas = [...rutas, ...rutas.filter((r) => !['/login', '/registro'].includes(r)).map((r) => (r === '/' ? '/en' : `/en${r}`))];
+
   const urls = [...new Set(rutas)]
     .map((ruta) => `  <url><loc>${new URL(ruta, base).href}</loc></url>`)
     .join('\n');

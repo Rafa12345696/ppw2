@@ -5,6 +5,7 @@ import '../index.css';
 import TopBar from '../components/TopBar.astro';
 import AdminNav from '../components/AdminNav.astro';
 import AvisoConexion from '../components/islands/AvisoConexion.jsx';
+import { IDIOMAS, traductor, enlace, sinPrefijo, estaTraducida, idiomaValido } from '../i18n/ui.js';
 // PWA: etiqueta <link rel="manifest"> generada por @vite-pwa/astro
 import { pwaInfo } from 'virtual:pwa-info';
 
@@ -16,6 +17,7 @@ interface Props {
   imagen?: string;       // foto para compartir en redes (Open Graph)
   tipo?: 'website' | 'product';
   indexar?: boolean;     // false en paginas privadas (carrito, pedidos, admin...)
+  lang?: 'es' | 'en';    // idioma de la pagina (por defecto, el de la URL)
 }
 
 const {
@@ -26,7 +28,18 @@ const {
   imagen,
   tipo = 'website',
   indexar = !admin,
+  lang: langProp,
 } = Astro.props;
+
+// Idioma: el que pasa la pagina o el que Astro detecta por la URL (/en/... = ingles)
+const lang = idiomaValido(langProp ?? Astro.currentLocale ?? 'es');
+const t = traductor(lang);
+
+// hreflang: avisa a los buscadores que esta pagina existe en el otro idioma
+const ruta = sinPrefijo(Astro.url.pathname);
+const alternos = estaTraducida(Astro.url.pathname)
+  ? Object.keys(IDIOMAS).map((codigo) => ({ codigo, href: new URL(enlace(codigo, ruta), Astro.site ?? Astro.url).href }))
+  : [];
 
 // SEO: una sola URL oficial por pagina (sin ?q=, ?destacado=, etc.) y textos cortos
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
@@ -36,19 +49,22 @@ const imagenCompartir = new URL(imagen || '/imagenes/DonJulio70.png', Astro.site
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang={lang}>
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- viewport-fit=cover: la pagina usa toda la pantalla (muesca incluida) y las zonas seguras se respetan con env(safe-area-inset-*) -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{tituloCompleto}</title>
     <meta name="description" content={resumen} />
     <link rel="canonical" href={canonical} />
     {!indexar && <meta name="robots" content="noindex" />}
+    {alternos.map((a) => <link rel="alternate" hreflang={a.codigo} href={a.href} />)}
+    {alternos.length > 0 && <link rel="alternate" hreflang="x-default" href={alternos.find((a) => a.codigo === 'es')?.href} />}
 
     <!-- Open Graph: como se ve el enlace al compartirlo (WhatsApp, Facebook, X) -->
     <meta property="og:type" content={tipo} />
     <meta property="og:site_name" content="Elixir" />
-    <meta property="og:locale" content="es_MX" />
+    <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'es_MX'} />
     <meta property="og:title" content={tituloCompleto} />
     <meta property="og:description" content={resumen} />
     <meta property="og:url" content={canonical} />
@@ -84,10 +100,10 @@ const imagenCompartir = new URL(imagen || '/imagenes/DonJulio70.png', Astro.site
     </script>
   </head>
   <body>
-    <a class="saltar no-imprimir" href="#contenido">Saltar al contenido</a>
+    <a class="saltar no-imprimir" href="#contenido">{t('saltar')}</a>
     <!-- P3-3: aviso cuando no hay internet (la pagina puede venir del cache) -->
-    <AvisoConexion client:load />
-    {!sinCabecera && <div class="no-imprimir"><TopBar admin={admin} /></div>}
+    <AvisoConexion client:load lang={lang} />
+    {!sinCabecera && <div class="no-imprimir"><TopBar admin={admin} lang={lang} /></div>}
     {admin && <div class="no-imprimir"><AdminNav /></div>}
 
     <main id="contenido" tabindex="-1">
@@ -97,12 +113,12 @@ const imagenCompartir = new URL(imagen || '/imagenes/DonJulio70.png', Astro.site
     {!sinCabecera && (
       <footer class="pie no-imprimir">
         <div class="contenedor">
-          <span>© 2026 Elixir · Proyecto de Programacion Web 2</span>
-          <nav aria-label="Pie de pagina">
-            <a href="/tienda">Tienda</a>
-            <a href="/mis-pedidos">Mis pedidos</a>
+          <span>{t('pie.proyecto')}</span>
+          <nav aria-label={t('pie.aria')}>
+            <a href={enlace(lang, '/tienda')}>{t('pie.tienda')}</a>
+            <a href="/mis-pedidos">{t('pie.pedidos')}</a>
           </nav>
-          <span>Evita el exceso. Prohibida la venta a menores de edad.</span>
+          <span>{t('pie.exceso')}</span>
         </div>
       </footer>
     )}

@@ -1,0 +1,29 @@
+---
+// Portada en cualquier idioma (la usan / y /en)
+import Base from '../../layouts/Base.astro';
+import { traductor, enlace } from '../../i18n/ui.js';
+
+const { lang = 'es' } = Astro.props;
+const t = traductor(lang);
+---
+
+<Base lang={lang} titulo={t('inicio.titulo')} sinCabecera>
+  <div class="contenedor" style="min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding-block: 48px;">
+    <div class="pila-lg" style="max-width: 480px; text-align: center; align-items: center;">
+      <span class="logo" style="font-size: 3rem;">elixir</span>
+      <div class="pila-sm">
+        <h1 style="font-size: 1.75rem;">{t('inicio.h1')}</h1>
+        <p class="texto-2">{t('inicio.texto')}</p>
+      </div>
+      <div class="pila-sm" style="width: 100%; max-width: 320px;">
+        <a href="/login" class="btn btn-primario btn-lg btn-bloque">{t('sesion.entrar')}</a>
+        <a href={enlace(lang, '/tienda')} class="btn btn-neutro btn-bloque">{t('inicio.invitado')}</a>
+      </div>
+      <p class="texto-3">{t('inicio.legal')}</p>
+      <nav aria-label={t('idioma.aria')} class="fila" style="gap: 12px;">
+        <a href="/" hreflang="es" lang="es" aria-current={lang === 'es' ? 'true' : undefined}>Español</a>
+        <a href="/en" hreflang="en" lang="en" aria-current={lang === 'en' ? 'true' : undefined}>English</a>
+      </nav>
+    </div>
+  </div>
+</Base>

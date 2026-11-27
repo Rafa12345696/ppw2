@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../../store';
+import { traductor } from '../../i18n/ui.js';
 
 // Recuerda en este navegador que el visitante ya confirmo ser mayor de edad
 const CLAVE = 'elixir-mayor-edad';
@@ -12,7 +13,8 @@ function yaConfirmo() {
   }
 }
 
-export default function AvisoEdad() {
+export default function AvisoEdad({ lang = 'es' }) {
+  const t = traductor(lang);
   const usuario = useStore((s) => s.usuario);
   const hidratado = useStore((s) => s.hidratado);
   const [mostrar, setMostrar] = useState(false);
@@ -87,26 +89,26 @@ export default function AvisoEdad() {
         <span className="logo" aria-hidden="true">elixir</span>
         {rechazado ? (
           <>
-            <h2 id="edad-titulo">Lo sentimos</h2>
+            <h2 id="edad-titulo">{t('edad.rechazo')}</h2>
             <p id="edad-texto" className="texto-2">
-              Elixir vende bebidas alcoholicas y solo pueden entrar personas mayores de 18 años.
+              {t('edad.rechazo.texto')}
             </p>
           </>
         ) : (
           <>
-            <h2 id="edad-titulo">¿Eres mayor de 18 años?</h2>
+            <h2 id="edad-titulo">{t('edad.pregunta')}</h2>
             <p id="edad-texto" className="texto-2">
-              Para entrar a la tienda confirma que tienes la edad legal para comprar alcohol en Mexico.
+              {t('edad.texto')}
             </p>
             <div className="pila-sm">
               <button ref={primerBoton} type="button" className="btn btn-primario btn-bloque" onClick={aceptar}>
-                Si, soy mayor de 18
+                {t('edad.si')}
               </button>
               <button type="button" className="btn btn-neutro btn-bloque" onClick={() => setRechazado(true)}>
-                No
+                {t('edad.no')}
               </button>
             </div>
-            <p className="texto-3">Al comprar te pediremos tu fecha de nacimiento.</p>
+            <p className="texto-3">{t('edad.nota')}</p>
           </>
         )}
       </div>

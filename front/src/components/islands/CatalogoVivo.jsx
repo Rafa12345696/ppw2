@@ -7,6 +7,7 @@ import Imagen from './Imagen';
 import { Precio, Etiquetas, Existencia, descuento } from './Precio';
 import AvisoFlotante, { useAvisoFlotante } from './AvisoFlotante';
 import { IcoCerrar, IcoFiltro } from './Iconos';
+import { ProveedorIdioma, useIdioma } from '../../i18n/react';
 
 const CAMPOS = 'id nombre precio precioAntes premium stock imagen categoriaId';
 
@@ -23,10 +24,11 @@ const SUB = `
 const QUERY_TODOS = `query { categorias { productos { ${CAMPOS} } } }`;
 const QUERY_CATEGORIA = `query($id: ID!) { productosPorCategoria(categoriaId: $id) { ${CAMPOS} } }`;
 
+// "texto" es la clave del diccionario (src/i18n/ui.js)
 const DESTACADOS = [
-  { id: 'vendidos', texto: 'Mas vendidos' },
-  { id: 'promo', texto: 'En promocion' },
-  { id: 'premium', texto: 'Premium' },
+  { id: 'vendidos', texto: 'filtros.vendidos' },
+  { id: 'promo', texto: 'filtros.promo' },
+  { id: 'premium', texto: 'filtros.premium' },
 ];
 
 // Aplica un aviso del servidor a la lista que se esta mostrando
@@ -46,7 +48,7 @@ function aplicar(lista, ev, categoriaId) {
 
 // Filtros: dentro de un grupo basta con cumplir uno (Tequila O Whisky);
 // entre grupos hay que cumplir todos (Tequila Y en promocion).
-function filtrar(lista, f, masVendidos, nombreCategoria) {
+function filtrar(lista, f, masVendidos, nombreCategoria, lang) {
   const posicion = new Map(masVendidos.map((id, i) => [id, i]));
   const q = normalizar(f.busqueda);
 
@@ -69,18 +71,19 @@ function filtrar(lista, f, masVendidos, nombreCategoria) {
 
   if (f.orden === 'PRECIO_ASC') return [...r].sort((a, b) => a.precio - b.precio);
   if (f.orden === 'PRECIO_DESC') return [...r].sort((a, b) => b.precio - a.precio);
-  if (f.orden === 'NOMBRE') return [...r].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  if (f.orden === 'NOMBRE') return [...r].sort((a, b) => a.nombre.localeCompare(b.nombre, lang));
   // Relevancia: lo mas vendido primero si se filtro por eso; los agotados siempre al final
   return [...r].sort((a, b) => agotadosAlFinal(a, b) || (f.destacados.includes('vendidos') ? porVentas(a, b) : 0));
 }
 
 function Tarjeta({ p, categoria, resaltado, enCarrito, onAgregar }) {
+  const { t, ruta } = useIdioma();
   const agotado = p.stock < 1;
   const tope = !agotado && enCarrito >= p.stock;
   return (
     <article className={`producto${resaltado ? ' resaltado' : ''}`} aria-labelledby={`p-${p.id}`}>
       {/* La imagen repite el enlace del nombre: se omite del tabulador para no duplicarlo */}
-      <a href={`/producto/${p.id}`} className="producto-imagen" tabIndex={-1} aria-hidden="true">
+      <a href={ruta(`/producto/${p.id}`)} className="producto-imagen" tabIndex={-1} aria-hidden="true">
         <Etiquetas producto={p} />
         {/* alt="": esta foto es un enlace oculto al lector; el nombre ya se lee en el enlace de texto.
             Todas en lazy: en el catalogo el LCP es texto, asi que cargar fotos de inmediato solo le quita red */}
@@ -88,7 +91,7 @@ function Tarjeta({ p, categoria, resaltado, enCarrito, onAgregar }) {
       </a>
       <div className="producto-info">
         {categoria && <span className="producto-categoria">{categoria}</span>}
-        <a id={`p-${p.id}`} href={`/producto/${p.id}`} className="producto-nombre">{p.nombre}</a>
+        <a id={`p-${p.id}`} href={ruta(`/producto/${p.id}`)} className="producto-nombre">{p.nombre}</a>
         <Precio producto={p} />
         {p.stock <= 5 && <Existencia stock={p.stock} />}
       </div>
@@ -98,7 +101,7 @@ function Tarjeta({ p, categoria, resaltado, enCarrito, onAgregar }) {
         disabled={agotado || tope}
         onClick={() => onAgregar(p)}
       >
-        {agotado ? 'Agotado' : tope ? 'Ya esta todo en tu carrito' : 'Agregar al carrito'}
+        {agotado ? t('agotado') : tope ? t('tope.catalogo') : t('agregar')}
         <span className="sr-only">: {p.nombre}</span>
       </button>
     </article>
@@ -120,7 +123,16 @@ function Esqueletos() {
   );
 }
 
-export default function CatalogoVivo({
+// lang: 'es' o 'en' (lo pasa la pagina)
+export default function CatalogoVivo({ lang = 'es', ...props }) {
+  return (
+    <ProveedorIdioma lang={lang}>
+      <Catalogo {...props} />
+    </ProveedorIdioma>
+  );
+}
+
+function Catalogo({
   productos: iniciales,
   categoriaId = null,
   categorias = [],
@@ -129,6 +141,7 @@ export default function CatalogoVivo({
   busquedaInicial = '',
   destacadoInicial = null,
 }) {
+  const { t, lang } = useIdioma();
   const carrito = useStore((s) => s.carrito);
   const agregarAlCarrito = useStore((s) => s.agregarAlCarrito);
   const [productos, setProductos] = useState(iniciales);
@@ -216,10 +229,10 @@ export default function CatalogoVivo({
 
   const agregar = (p) => {
     agregarAlCarrito(p, 1);
-    mostrarAviso(`Agregaste ${p.nombre}`);
+    mostrarAviso(t('agregaste', { nombre: p.nombre }));
   };
 
-  const visibles = filtrar(productos, { busqueda, destacados, categorias: cats, ocultarAgotados, orden }, masVendidos, nombreCategoria);
+  const visibles = filtrar(productos, { busqueda, destacados, categorias: cats, ocultarAgotados, orden }, masVendidos, nombreCategoria, lang);
   const cantidadEnCarrito = (id) => carrito.find((i) => i.id === id)?.cantidad ?? 0;
 
   const conteoCategoria = (id) => productos.filter((p) => p.categoriaId === id).length;
@@ -230,27 +243,27 @@ export default function CatalogoVivo({
       const q = document.getElementById('q');
       if (q) q.value = '';
     } }] : []),
-    ...destacados.map((d) => ({ clave: d, texto: DESTACADOS.find((x) => x.id === d)?.texto, quitar: () => alternar(destacados, setDestacados, d) })),
+    ...destacados.map((d) => ({ clave: d, texto: t(DESTACADOS.find((x) => x.id === d)?.texto), quitar: () => alternar(destacados, setDestacados, d) })),
     ...cats.map((c) => ({ clave: c, texto: nombreCategoria(c), quitar: () => alternar(cats, setCats, c) })),
-    ...(ocultarAgotados ? [{ clave: 'ag', texto: 'Sin agotados', quitar: () => setOcultarAgotados(false) }] : []),
+    ...(ocultarAgotados ? [{ clave: 'ag', texto: t('filtros.sinagotados'), quitar: () => setOcultarAgotados(false) }] : []),
   ];
 
   return (
     <div className="con-filtros">
-      <aside id="filtros" className="filtros" data-abierto={filtrosAbiertos} aria-label="Filtros">
+      <aside id="filtros" className="filtros" data-abierto={filtrosAbiertos} aria-label={t('filtros')}>
         <fieldset>
-          <legend>Destacados</legend>
+          <legend>{t('filtros.destacados')}</legend>
           {destacadosDisponibles.map((d) => (
             <label key={d.id} className="casilla">
               <input type="checkbox" checked={destacados.includes(d.id)} onChange={() => alternar(destacados, setDestacados, d.id)} />
-              {d.texto}
+              {t(d.texto)}
             </label>
           ))}
         </fieldset>
 
         {!categoriaId && categorias.length > 0 && (
           <fieldset>
-            <legend>Categoria</legend>
+            <legend>{t('filtros.categoria')}</legend>
             {categorias.map((c) => (
               <label key={c.id} className="casilla">
                 <input type="checkbox" checked={cats.includes(c.id)} onChange={() => alternar(cats, setCats, c.id)} />
@@ -262,15 +275,15 @@ export default function CatalogoVivo({
         )}
 
         <fieldset>
-          <legend>Disponibilidad</legend>
+          <legend>{t('filtros.disponibilidad')}</legend>
           <label className="casilla">
             <input type="checkbox" checked={ocultarAgotados} onChange={(e) => setOcultarAgotados(e.target.checked)} />
-            Ocultar agotados
+            {t('filtros.ocultar')}
           </label>
         </fieldset>
       </aside>
 
-      <section className="resultados" aria-label="Productos">
+      <section className="resultados" aria-label={t('productos.aria')}>
         <div className="barra-resultados">
           <div className="fila">
             <button
@@ -280,23 +293,23 @@ export default function CatalogoVivo({
               aria-controls="filtros"
               onClick={() => setFiltrosAbiertos(!filtrosAbiertos)}
             >
-              <IcoFiltro /> Filtros{activos.length > 0 && ` (${activos.length})`}
+              <IcoFiltro /> {t('filtros')}{activos.length > 0 && ` (${activos.length})`}
             </button>
             <p className="texto-2 num" aria-live="polite">
-              {visibles.length} {visibles.length === 1 ? 'producto' : 'productos'}
+              {visibles.length} {visibles.length === 1 ? t('productos.uno') : t('productos.varios')}
             </p>
             <span className="en-vivo" data-activo={enVivo}>
               <span className="punto" aria-hidden="true" />
-              {enVivo ? 'Precios y existencias en vivo' : 'Sin conexion en vivo'}
+              {enVivo ? t('envivo.si') : t('envivo.no')}
             </span>
           </div>
           <label className="campo-compacto" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, fontWeight: 400 }}>
-            <span className="texto-2">Ordenar por</span>
+            <span className="texto-2">{t('ordenar')}</span>
             <select value={orden} onChange={(e) => setOrden(e.target.value)}>
-              <option value="RELEVANCIA">Relevancia</option>
-              <option value="PRECIO_ASC">Precio: menor a mayor</option>
-              <option value="PRECIO_DESC">Precio: mayor a menor</option>
-              <option value="NOMBRE">Nombre: A a Z</option>
+              <option value="RELEVANCIA">{t('orden.relevancia')}</option>
+              <option value="PRECIO_ASC">{t('orden.asc')}</option>
+              <option value="PRECIO_DESC">{t('orden.desc')}</option>
+              <option value="NOMBRE">{t('orden.nombre')}</option>
             </select>
           </label>
         </div>
@@ -306,12 +319,12 @@ export default function CatalogoVivo({
             {activos.map((a) => (
               <span key={a.clave} className="chip">
                 {a.texto}
-                <button type="button" onClick={a.quitar} aria-label={`Quitar filtro ${a.texto}`}>
+                <button type="button" onClick={a.quitar} aria-label={t('filtros.quitar', { f: a.texto })}>
                   <IcoCerrar tam={14} />
                 </button>
               </span>
             ))}
-            <button type="button" className="btn btn-fantasma btn-sm" onClick={limpiar}>Limpiar todo</button>
+            <button type="button" className="btn btn-fantasma btn-sm" onClick={limpiar}>{t('filtros.limpiar')}</button>
           </div>
         )}
 
@@ -319,10 +332,10 @@ export default function CatalogoVivo({
           <Esqueletos />
         ) : visibles.length === 0 ? (
           <div className="vacio">
-            <h2>{busqueda ? `No encontramos “${busqueda}”` : 'No hay productos con estos filtros'}</h2>
-            <p>Prueba con otra palabra o quita algunos filtros para ver mas opciones.</p>
+            <h2>{busqueda ? t('vacio.busqueda', { q: busqueda }) : t('vacio.filtros')}</h2>
+            <p>{t('vacio.texto')}</p>
             {activos.length > 0 && (
-              <button type="button" className="btn btn-neutro" onClick={limpiar}>Ver todo el catalogo</button>
+              <button type="button" className="btn btn-neutro" onClick={limpiar}>{t('vacio.todo')}</button>
             )}
           </div>
         ) : (

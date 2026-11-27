@@ -12,7 +12,7 @@
  */
 
 // Cambiar VERSION obliga a crear caches nuevos y borrar los viejos en "activate"
-const VERSION = 'v1';
+const VERSION = 'v2'; // v2: rutas en ingles (/en/...)
 const CACHE_SHELL = `elixir-shell-${VERSION}`;
 const CACHE_ESTATICOS = `elixir-estaticos-${VERSION}`;
 const CACHE_PAGINAS = `elixir-paginas-${VERSION}`;
@@ -26,6 +26,9 @@ const SHELL = [...new Set([...ARCHIVOS_DEL_BUILD, PAGINA_OFFLINE])];
 
 // Paginas que se intentan guardar desde la instalacion (si fallan no rompen la instalacion)
 const PAGINAS_INICIALES = ['/', '/tienda'];
+
+// Prefijo de idioma (P3-4): /en/tienda se trata igual que /tienda
+const sinIdioma = (ruta) => ruta.replace(/^\/en(?=\/|$)/, '') || '/';
 
 // Rutas que nunca se guardan: datos privados o que siempre deben ser actuales
 const SOLO_RED = ['/admin', '/checkout', '/pagar', '/pago', '/comprobante', '/mis-pedidos', '/verificar-identidad', '/login', '/registro', '/olvide-password', '/restablecer-password'];
@@ -80,7 +83,7 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate' && mismoSitio) {
     if (SOLO_RED.some((r) => url.pathname === r || url.pathname.startsWith(`${r}/`))) {
       event.respondWith(soloRed(request));
-    } else if (CATALOGO.some((re) => re.test(url.pathname))) {
+    } else if (CATALOGO.some((re) => re.test(sinIdioma(url.pathname)))) {
       event.respondWith(redPrimero(request));
     } else {
       event.respondWith(soloRed(request));

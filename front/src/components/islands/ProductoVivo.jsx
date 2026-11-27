@@ -5,6 +5,7 @@ import AgregarAlCarrito from './AgregarAlCarrito';
 import Imagen from './Imagen';
 import { Precio, Etiquetas, Existencia } from './Precio';
 import { IcoCandado, IcoReloj, IcoCamion } from './Iconos';
+import { ProveedorIdioma, useIdioma } from '../../i18n/react';
 
 const CAMPOS = 'id nombre precio precioAntes premium stock descripcion imagen categoriaId';
 
@@ -19,7 +20,17 @@ const SUB = `
 
 const QUERY = `query($id: ID!) { productoPorId(id: $id) { ${CAMPOS} } }`;
 
-export default function ProductoVivo({ producto: inicial }) {
+// lang: 'es' o 'en' (lo pasa la pagina)
+export default function ProductoVivo({ lang = 'es', producto }) {
+  return (
+    <ProveedorIdioma lang={lang}>
+      <Ficha producto={producto} />
+    </ProveedorIdioma>
+  );
+}
+
+function Ficha({ producto: inicial }) {
+  const { t, ruta } = useIdioma();
   const [producto, setProducto] = useState(inicial);
   const [eliminado, setEliminado] = useState(false);
   const [enVivo, setEnVivo] = useState(false);
@@ -67,9 +78,9 @@ export default function ProductoVivo({ producto: inicial }) {
   if (eliminado) {
     return (
       <div className="vacio">
-        <h1>Este producto ya no esta disponible</h1>
-        <p>Lo retiramos del catalogo mientras lo veias.</p>
-        <a className="btn btn-neutro" href="/tienda">Volver a la tienda</a>
+        <h1>{t('producto.retirado')}</h1>
+        <p>{t('producto.retirado.texto')}</p>
+        <a className="btn btn-neutro" href={ruta('/tienda')}>{t('producto.volver')}</a>
       </div>
     );
   }
@@ -106,14 +117,14 @@ export default function ProductoVivo({ producto: inicial }) {
         <AgregarAlCarrito producto={producto} />
 
         <ul className="lista-confianza">
-          <li><IcoCandado /> Pago seguro con Mercado Pago o PayPal</li>
-          <li><IcoReloj /> Apartamos tus productos 30 minutos mientras pagas</li>
-          <li><IcoCamion /> Sigue tu pedido en vivo desde Mis pedidos</li>
+          <li><IcoCandado /> {t('confianza.pago')}</li>
+          <li><IcoReloj /> {t('confianza.apartado')}</li>
+          <li><IcoCamion /> {t('confianza.seguimiento')}</li>
         </ul>
 
         <span className="en-vivo" data-activo={enVivo}>
           <span className="punto" aria-hidden="true" />
-          {enVivo ? 'Precio y existencias en vivo' : 'Sin conexion en vivo'}
+          {enVivo ? t('producto.envivo') : t('envivo.no')}
         </span>
       </div>
     </div>

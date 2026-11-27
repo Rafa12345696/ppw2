@@ -1,0 +1,88 @@
+---
+// Pagina de una categoria en cualquier idioma (la usan /categoria/[id] y /en/categoria/[id])
+import Base from '../../layouts/Base.astro';
+import CatalogoVivo from '../islands/CatalogoVivo.jsx';
+import { graphqlFetchSSR } from '../../api.js';
+import { traductor, enlace } from '../../i18n/ui.js';
+
+const { lang = 'es', id } = Astro.props;
+const t = traductor(lang);
+
+const QUERY = `
+  query($categoriaId: ID!) {
+    productosPorCategoria(categoriaId: $categoriaId) {
+      id
+      nombre
+      precio
+      precioAntes
+      premium
+      stock
+      imagen
+      categoriaId
+    }
+    categoriaPorId(id: $categoriaId) {
+      id
+      nombre
+    }
+    masVendidos(limite: 8) {
+      id
+    }
+  }
+`;
+
+let productos = [];
+let masVendidos = [];
+let categoria = null;
+let error = false;
+
+try {
+  const data = await graphqlFetchSSR(QUERY, { categoriaId: id });
+  if (!data) error = true;
+  productos = data?.productosPorCategoria || [];
+  categoria = data?.categoriaPorId || null;
+  masVendidos = (data?.masVendidos || []).map((p) => p.id);
+} catch (e) {
+  error = true;
+}
+
+const nombre = categoria?.nombre || t('categoria.generica');
+const descripcion = t('categoria.descripcion', { nombre: nombre.toLowerCase(), n: productos.length });
+---
+
+<Base lang={lang} titulo={nombre} descripcion={descripcion}>
+  <div class="contenedor pagina">
+    <nav class="migas" aria-label={t('migas.aria')}>
+      <ol>
+        <li><a href={enlace(lang, '/tienda')}>{t('migas.inicio')}</a></li>
+        <li aria-current="page">{nombre}</li>
+      </ol>
+    </nav>
+    <div class="encabezado-pagina">
+      <h1>{nombre}</h1>
+    </div>
+
+    {error && (
+      <div class="alerta alerta-aviso" role="status" style="margin-bottom: 16px;">
+        {t('categoria.error')}
+      </div>
+    )}
+
+    {!error && !categoria ? (
+      <div class="vacio">
+        <h2>{t('categoria.noexiste')}</h2>
+        <p>{t('categoria.noexiste.texto')}</p>
+        <a class="btn btn-neutro" href={enlace(lang, '/tienda')}>{t('ir.tienda')}</a>
+      </div>
+    ) : (
+      <CatalogoVivo
+        client:load
+        lang={lang}
+        productos={productos}
+        categoriaId={id}
+        categorias={categoria ? [categoria] : []}
+        recargarAlMontar={error}
+        masVendidos={masVendidos}
+      />
+    )}
+  </div>
+</Base>

@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
+import { traductor } from '../../i18n/ui.js';
 
 // Aviso cuando no hay internet (P3-3). La pagina que se ve puede venir del cache del Service Worker,
 // asi que se aclara que los precios y existencias son de la ultima visita y que comprar necesita red.
-export default function AvisoConexion() {
+export default function AvisoConexion({ lang = 'es' }) {
+  const t = traductor(lang);
   const [enLinea, setEnLinea] = useState(true);
   const [volvio, setVolvio] = useState(false);
 
@@ -30,16 +32,16 @@ export default function AvisoConexion() {
       {!enLinea && (
         <div className="aviso-conexion">
           <div className="contenedor">
-            <strong>Sin conexión.</strong> Estás viendo precios y existencias de tu última visita. Para comprar necesitas internet.
+            <strong>{t('red.sin')}</strong> {t('red.sin.texto')}
           </div>
         </div>
       )}
       {enLinea && volvio && (
         <div className="aviso-conexion aviso-conexion-ok">
           <div className="contenedor">
-            <strong>Conexión recuperada.</strong>{' '}
+            <strong>{t('red.volvio')}</strong>{' '}
             <button type="button" className="enlace" onClick={() => window.location.reload()}>
-              Actualizar precios
+              {t('red.actualizar')}
             </button>
           </div>
         </div>

@@ -11,6 +11,12 @@ const COLOR_FONDO = '#ffffff'; // --c-fondo  -> background_color (pantalla de ca
 export default defineConfig({
   // URL publica: se usa para canonical, Open Graph y sitemap.xml
   site: 'https://proyectow2.netlify.app',
+  // P3-4: espanol sin prefijo (/tienda) e ingles con prefijo (/en/tienda)
+  i18n: {
+    defaultLocale: 'es',
+    locales: ['es', 'en'],
+    routing: { prefixDefaultLocale: false },
+  },
   integrations: [
     react(),
     // PWA: genera manifest.webmanifest, lo enlaza en el <head> y registra el Service Worker

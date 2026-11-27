@@ -59,3 +59,15 @@ Verificar: DevTools > Application > Manifest (seccion Installability sin errores
 - Para publicar cambios del SW, subir `VERSION` en `src/sw.js`.
 
 Probar: `npm run build` y `npm run preview` (o el sitio publicado), visitar tienda y un producto, DevTools > Network > **Offline** y recargar.
+
+## Cualquier pantalla e idioma (Practica P3-4)
+
+- `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">` en `src/layouts/Base.astro`.
+- CSS mobile-first (`src/index.css`): la base es el telefono y se agrega con `@media (min-width: 360px | 768px | 1200px)`. Sin scroll horizontal de 320 px en adelante.
+- Telefono acostado: `@media (orientation: landscape) and (max-height: 500px)`; altos con `dvh`.
+- Zonas seguras con `env(safe-area-inset-*)` (barra superior, contenedores, pie, avisos y ventana de edad).
+- i18n de Astro en `astro.config.mjs`: `defaultLocale: 'es'`, `locales: ['es', 'en']`, `prefixDefaultLocale: false`.
+- Paginas en ingles: `/en`, `/en/tienda`, `/en/categoria/<id>`, `/en/producto/<id>` (`src/pages/en/`). Las dos versiones usan los mismos componentes de `src/components/paginas/`.
+- Textos en `src/i18n/ui.js`; las islas React los reciben con `lang` (`src/i18n/react.jsx`).
+- `<html lang>`, `<link rel="alternate" hreflang>` (es, en, x-default) y selector ES | EN en la barra superior.
+- Lo que viene de la base de datos (nombres y descripciones de productos) no se traduce. Carrito, checkout, cuenta y admin siguen solo en espanol.

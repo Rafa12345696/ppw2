@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
+import { traductor } from '../../i18n/ui.js';
 
 // Boton propio para instalar la app (bono de la practica P3-2).
 // El navegador avisa con "beforeinstallprompt" cuando la tienda se puede instalar. Ese aviso puede llegar
 // antes de que este boton cargue, por eso Base.astro lo guarda en window.__avisoInstalar y avisa con
 // el evento "elixir:instalable".
-export default function BotonInstalar() {
+export default function BotonInstalar({ lang = 'es' }) {
   const [aviso, setAviso] = useState(null);
 
   useEffect(() => {
@@ -35,7 +36,7 @@ export default function BotonInstalar() {
         <path d="m7 10 5 5 5-5" />
         <path d="M5 20h14" />
       </svg>
-      Instalar app
+      {traductor(lang)('instalar')}
     </button>
   );
 }

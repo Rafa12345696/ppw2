@@ -1,0 +1,288 @@
+// Textos de la tienda en espanol (idioma por defecto, sin prefijo) e ingles (/en/...)
+// Lo que viene de la base de datos (nombres de productos, categorias, descripciones) no se traduce.
+
+export const IDIOMAS = { es: 'Español', en: 'English' };
+export const IDIOMA_POR_DEFECTO = 'es';
+
+// Rutas que existen en los dos idiomas (catalogo). El resto de la tienda sigue solo en espanol.
+const TRADUCIDAS = [/^\/$/, /^\/tienda\/?$/, /^\/categoria\/[^/]+\/?$/, /^\/producto\/[^/]+\/?$/];
+
+export const textos = {
+  es: {
+    // Barra superior y pie
+    'aviso.pago': 'Pago seguro con Mercado Pago y PayPal',
+    'aviso.edad': 'Venta exclusiva para mayores de 18 años',
+    'logo.ir': 'Elixir, ir a la tienda',
+    'buscar.etiqueta': 'Buscar productos',
+    'buscar.placeholder': 'Buscar tequila, whisky, mezcal...',
+    'buscar.boton': 'Buscar',
+    'nav.aria': 'Apartados de la tienda',
+    'nav.todo': 'Todo',
+    'nav.vendidos': 'Mas vendidos',
+    'nav.premium': 'Premium',
+    'nav.promo': 'Promociones',
+    'carrito': 'Carrito',
+    'idioma.aria': 'Idioma',
+    'pie.proyecto': '© 2026 Elixir · Proyecto de Programacion Web 2',
+    'pie.aria': 'Pie de pagina',
+    'pie.tienda': 'Tienda',
+    'pie.pedidos': 'Mis pedidos',
+    'pie.exceso': 'Evita el exceso. Prohibida la venta a menores de edad.',
+    'saltar': 'Saltar al contenido',
+    // Sesion
+    'sesion.entrar': 'Iniciar sesion',
+    'sesion.crear': 'Crear cuenta',
+    'sesion.admin': 'Panel admin',
+    'sesion.pedidos': 'Mis pedidos',
+    'sesion.hola': 'Hola, {nombre}',
+    'sesion.salir': 'Salir',
+    'instalar': 'Instalar app',
+    // Portada
+    'inicio.titulo': 'Bienvenido',
+    'inicio.h1': 'Licores seleccionados, directo a tu puerta',
+    'inicio.texto': 'Tequila, whisky y mas, con pago seguro y seguimiento de tu pedido en tiempo real.',
+    'inicio.invitado': 'Ver la tienda como invitado',
+    'inicio.legal': 'Venta exclusiva para mayores de 18 años. Evita el exceso.',
+    // Catalogo
+    'migas.aria': 'Ruta',
+    'migas.inicio': 'Inicio',
+    'tienda.titulo': 'Tienda',
+    'tienda.todos': 'Todos los licores',
+    'tienda.promo': 'Promociones',
+    'tienda.premium': 'Licores premium',
+    'tienda.vendidos': 'Los mas vendidos',
+    'tienda.resultados': 'Resultados para “{q}”',
+    'tienda.buscar': 'Buscar: {q}',
+    'tienda.descripcion': 'Catalogo de Elixir: {n} licores entre tequila, whisky, mezcal y mas. Compra en linea con pago seguro.',
+    'tienda.error': 'No pudimos cargar el catalogo desde el servidor. Lo estamos intentando de nuevo...',
+    'categoria.generica': 'Categoria',
+    'categoria.descripcion': 'Compra {nombre} en linea en Elixir: {n} productos con precio, existencias y pago seguro.',
+    'categoria.error': 'No pudimos cargar los productos desde el servidor. Lo estamos intentando de nuevo...',
+    'categoria.noexiste': 'Esta categoria no existe',
+    'categoria.noexiste.texto': 'Puede que se haya eliminado o que el enlace este mal escrito.',
+    'ir.tienda': 'Ir a la tienda',
+    'filtros': 'Filtros',
+    'filtros.destacados': 'Destacados',
+    'filtros.vendidos': 'Mas vendidos',
+    'filtros.promo': 'En promocion',
+    'filtros.premium': 'Premium',
+    'filtros.categoria': 'Categoria',
+    'filtros.disponibilidad': 'Disponibilidad',
+    'filtros.ocultar': 'Ocultar agotados',
+    'filtros.sinagotados': 'Sin agotados',
+    'filtros.quitar': 'Quitar filtro {f}',
+    'filtros.limpiar': 'Limpiar todo',
+    'productos.aria': 'Productos',
+    'productos.uno': 'producto',
+    'productos.varios': 'productos',
+    'envivo.si': 'Precios y existencias en vivo',
+    'envivo.no': 'Sin conexion en vivo',
+    'ordenar': 'Ordenar por',
+    'orden.relevancia': 'Relevancia',
+    'orden.asc': 'Precio: menor a mayor',
+    'orden.desc': 'Precio: mayor a menor',
+    'orden.nombre': 'Nombre: A a Z',
+    'vacio.busqueda': 'No encontramos “{q}”',
+    'vacio.filtros': 'No hay productos con estos filtros',
+    'vacio.texto': 'Prueba con otra palabra o quita algunos filtros para ver mas opciones.',
+    'vacio.todo': 'Ver todo el catalogo',
+    'agregar': 'Agregar al carrito',
+    'agotado': 'Agotado',
+    'tope.catalogo': 'Ya esta todo en tu carrito',
+    'tope.ficha': 'Ya tienes todas en tu carrito',
+    'agregaste': 'Agregaste {nombre}',
+    'agregaste.n': 'Agregaste {n} × {nombre}',
+    'ver.carrito': 'Ver carrito',
+    'cerrar.aviso': 'Cerrar aviso',
+    // Precio y existencia
+    'precio.antes': ', precio anterior ',
+    'descuento': ' de descuento',
+    'disponible': 'Disponible',
+    'quedan': 'Quedan {n}',
+    'sinimagen': 'Sin imagen',
+    'sinimagen.de': '{alt}: sin imagen',
+    // Ficha
+    'producto.generico': 'Producto',
+    'producto.descripcion': 'Compra {nombre} en linea en Elixir con pago seguro.',
+    'producto.error': 'Ocurrio un error al cargar este producto. Intenta recargar la pagina.',
+    'producto.noencontrado': 'Producto no encontrado',
+    'producto.noencontrado.texto': 'Puede que ya no este a la venta.',
+    'producto.vercatalogo': 'Ver el catalogo',
+    'producto.retirado': 'Este producto ya no esta disponible',
+    'producto.retirado.texto': 'Lo retiramos del catalogo mientras lo veias.',
+    'producto.volver': 'Volver a la tienda',
+    'producto.envivo': 'Precio y existencias en vivo',
+    'confianza.pago': 'Pago seguro con Mercado Pago o PayPal',
+    'confianza.apartado': 'Apartamos tus productos 30 minutos mientras pagas',
+    'confianza.seguimiento': 'Sigue tu pedido en vivo desde Mis pedidos',
+    'cantidad': 'Cantidad',
+    'cantidad.menos': 'Quitar una',
+    'cantidad.mas': 'Agregar una',
+    'tienes': 'Tienes {n} en tu carrito.',
+    // Aviso de edad
+    'edad.pregunta': '¿Eres mayor de 18 años?',
+    'edad.texto': 'Para entrar a la tienda confirma que tienes la edad legal para comprar alcohol en Mexico.',
+    'edad.si': 'Si, soy mayor de 18',
+    'edad.no': 'No',
+    'edad.nota': 'Al comprar te pediremos tu fecha de nacimiento.',
+    'edad.rechazo': 'Lo sentimos',
+    'edad.rechazo.texto': 'Elixir vende bebidas alcoholicas y solo pueden entrar personas mayores de 18 años.',
+    // Conexion (P3-3)
+    'red.sin': 'Sin conexión.',
+    'red.sin.texto': 'Estás viendo precios y existencias de tu última visita. Para comprar necesitas internet.',
+    'red.volvio': 'Conexión recuperada.',
+    'red.actualizar': 'Actualizar precios',
+  },
+  en: {
+    'aviso.pago': 'Secure payment with Mercado Pago and PayPal',
+    'aviso.edad': 'For adults 18 and over only',
+    'logo.ir': 'Elixir, go to the store',
+    'buscar.etiqueta': 'Search products',
+    'buscar.placeholder': 'Search tequila, whisky, mezcal...',
+    'buscar.boton': 'Search',
+    'nav.aria': 'Store sections',
+    'nav.todo': 'All',
+    'nav.vendidos': 'Best sellers',
+    'nav.premium': 'Premium',
+    'nav.promo': 'Deals',
+    'carrito': 'Cart',
+    'idioma.aria': 'Language',
+    'pie.proyecto': '© 2026 Elixir · Web Programming 2 project',
+    'pie.aria': 'Footer',
+    'pie.tienda': 'Store',
+    'pie.pedidos': 'My orders',
+    'pie.exceso': 'Drink responsibly. Sale to minors is prohibited.',
+    'saltar': 'Skip to content',
+    'sesion.entrar': 'Sign in',
+    'sesion.crear': 'Create account',
+    'sesion.admin': 'Admin panel',
+    'sesion.pedidos': 'My orders',
+    'sesion.hola': 'Hi, {nombre}',
+    'sesion.salir': 'Sign out',
+    'instalar': 'Install app',
+    'inicio.titulo': 'Welcome',
+    'inicio.h1': 'Hand-picked spirits, straight to your door',
+    'inicio.texto': 'Tequila, whisky and more, with secure payment and real-time order tracking.',
+    'inicio.invitado': 'Browse the store as a guest',
+    'inicio.legal': 'For adults 18 and over only. Drink responsibly.',
+    'migas.aria': 'Breadcrumb',
+    'migas.inicio': 'Home',
+    'tienda.titulo': 'Store',
+    'tienda.todos': 'All spirits',
+    'tienda.promo': 'Deals',
+    'tienda.premium': 'Premium spirits',
+    'tienda.vendidos': 'Best sellers',
+    'tienda.resultados': 'Results for “{q}”',
+    'tienda.buscar': 'Search: {q}',
+    'tienda.descripcion': 'Elixir catalog: {n} spirits including tequila, whisky, mezcal and more. Shop online with secure payment.',
+    'tienda.error': "We couldn't load the catalog from the server. Trying again...",
+    'categoria.generica': 'Category',
+    'categoria.descripcion': 'Shop {nombre} online at Elixir: {n} products with prices, stock and secure payment.',
+    'categoria.error': "We couldn't load the products from the server. Trying again...",
+    'categoria.noexiste': "This category doesn't exist",
+    'categoria.noexiste.texto': 'It may have been removed or the link may be wrong.',
+    'ir.tienda': 'Go to the store',
+    'filtros': 'Filters',
+    'filtros.destacados': 'Featured',
+    'filtros.vendidos': 'Best sellers',
+    'filtros.promo': 'On sale',
+    'filtros.premium': 'Premium',
+    'filtros.categoria': 'Category',
+    'filtros.disponibilidad': 'Availability',
+    'filtros.ocultar': 'Hide sold out',
+    'filtros.sinagotados': 'No sold out',
+    'filtros.quitar': 'Remove filter {f}',
+    'filtros.limpiar': 'Clear all',
+    'productos.aria': 'Products',
+    'productos.uno': 'product',
+    'productos.varios': 'products',
+    'envivo.si': 'Live prices and stock',
+    'envivo.no': 'Live updates paused',
+    'ordenar': 'Sort by',
+    'orden.relevancia': 'Relevance',
+    'orden.asc': 'Price: low to high',
+    'orden.desc': 'Price: high to low',
+    'orden.nombre': 'Name: A to Z',
+    'vacio.busqueda': 'No results for “{q}”',
+    'vacio.filtros': 'No products match these filters',
+    'vacio.texto': 'Try another word or remove some filters to see more options.',
+    'vacio.todo': 'See the whole catalog',
+    'agregar': 'Add to cart',
+    'agotado': 'Sold out',
+    'tope.catalogo': 'All units are in your cart',
+    'tope.ficha': 'You already have all units in your cart',
+    'agregaste': 'Added {nombre}',
+    'agregaste.n': 'Added {n} × {nombre}',
+    'ver.carrito': 'View cart',
+    'cerrar.aviso': 'Close notice',
+    'precio.antes': ', previous price ',
+    'descuento': ' off',
+    'disponible': 'In stock',
+    'quedan': '{n} left',
+    'sinimagen': 'No image',
+    'sinimagen.de': '{alt}: no image',
+    'producto.generico': 'Product',
+    'producto.descripcion': 'Buy {nombre} online at Elixir with secure payment.',
+    'producto.error': 'Something went wrong loading this product. Try reloading the page.',
+    'producto.noencontrado': 'Product not found',
+    'producto.noencontrado.texto': 'It may no longer be for sale.',
+    'producto.vercatalogo': 'See the catalog',
+    'producto.retirado': 'This product is no longer available',
+    'producto.retirado.texto': 'It was removed from the catalog while you were viewing it.',
+    'producto.volver': 'Back to the store',
+    'producto.envivo': 'Live price and stock',
+    'confianza.pago': 'Secure payment with Mercado Pago or PayPal',
+    'confianza.apartado': 'We hold your items for 30 minutes while you pay',
+    'confianza.seguimiento': 'Track your order live from My orders',
+    'cantidad': 'Quantity',
+    'cantidad.menos': 'Remove one',
+    'cantidad.mas': 'Add one',
+    'tienes': 'You have {n} in your cart.',
+    'edad.pregunta': 'Are you 18 or older?',
+    'edad.texto': 'To enter the store, confirm you are of legal drinking age in Mexico.',
+    'edad.si': "Yes, I'm 18 or older",
+    'edad.no': 'No',
+    'edad.nota': "We'll ask for your date of birth at checkout.",
+    'edad.rechazo': "We're sorry",
+    'edad.rechazo.texto': 'Elixir sells alcoholic beverages and only adults 18 and over may enter.',
+    'red.sin': "You're offline.",
+    'red.sin.texto': "You're seeing prices and stock from your last visit. You need internet to buy.",
+    'red.volvio': "You're back online.",
+    'red.actualizar': 'Refresh prices',
+  },
+};
+
+// t('es', 'sesion.hola', { nombre: 'Diego' }) -> 'Hola, Diego'
+export function traductor(lang) {
+  const dic = textos[lang] || textos[IDIOMA_POR_DEFECTO];
+  return (clave, vars) => {
+    let texto = dic[clave] ?? textos[IDIOMA_POR_DEFECTO][clave] ?? clave;
+    if (vars) for (const [k, v] of Object.entries(vars)) texto = texto.replaceAll(`{${k}}`, String(v));
+    return texto;
+  };
+}
+
+export function idiomaValido(lang) {
+  return lang in textos ? lang : IDIOMA_POR_DEFECTO;
+}
+
+// Quita el prefijo /en de una ruta: '/en/tienda' -> '/tienda'
+export function sinPrefijo(ruta) {
+  return ruta.replace(/^\/en(?=\/|$)/, '') || '/';
+}
+
+export function estaTraducida(ruta) {
+  return TRADUCIDAS.some((re) => re.test(sinPrefijo(ruta)));
+}
+
+// Enlace interno en el idioma actual; las paginas sin traducir (carrito, login...) quedan en espanol
+export function enlace(lang, ruta) {
+  if (lang === IDIOMA_POR_DEFECTO || !estaTraducida(ruta)) return ruta;
+  const [camino, resto = ''] = ruta.split(/(?=[?#])/);
+  return `/en${camino === '/' ? '' : camino}${resto}`;
+}
+
+// Locale para numeros y precios
+export function localeDe(lang) {
+  return lang === 'en' ? 'en-US' : 'es-MX';
+}
