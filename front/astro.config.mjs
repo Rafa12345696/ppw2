@@ -33,7 +33,7 @@ export default defineConfig({
         start_url: '/tienda',
         scope: '/',
         display: 'standalone',
-        orientation: 'portrait',
+        orientation: 'any', // P3-4: se puede usar vertical u horizontal
         theme_color: COLOR_MARCA,
         background_color: COLOR_FONDO,
         categories: ['shopping', 'food'],
