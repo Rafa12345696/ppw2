@@ -7,12 +7,13 @@
  *            - Paginas del catalogo (inicio, tienda, categoria, producto) -> NETWORK-FIRST
  *            - Paginas privadas o de compra (admin, checkout, pagos...) -> solo red
  *            - Si no hay red ni copia guardada -> offline.html
+ *          precarga -> al abrir la tienda guarda en segundo plano todas las fichas y categorias
  *
  * No se guardan: el GraphQL (son POST), el panel de admin, el carrito/checkout ni los pagos.
  */
 
 // Cambiar VERSION obliga a crear caches nuevos y borrar los viejos en "activate"
-const VERSION = 'v2'; // v2: rutas en ingles (/en/...)
+const VERSION = 'v3'; // v2: rutas en ingles (/en/...) · v3: precarga de todo el catalogo
 const CACHE_SHELL = `elixir-shell-${VERSION}`;
 const CACHE_ESTATICOS = `elixir-estaticos-${VERSION}`;
 const CACHE_PAGINAS = `elixir-paginas-${VERSION}`;
@@ -85,6 +86,8 @@ self.addEventListener('fetch', (event) => {
       event.respondWith(soloRed(request));
     } else if (CATALOGO.some((re) => re.test(sinIdioma(url.pathname)))) {
       event.respondWith(redPrimero(request));
+      // Al abrir la tienda con red, se guardan en segundo plano TODAS las fichas y categorias
+      if (/^\/(tienda\/?)?$/.test(sinIdioma(url.pathname))) event.waitUntil(precargarCatalogo());
     } else {
       event.respondWith(soloRed(request));
     }
@@ -139,6 +142,39 @@ async function soloRed(request) {
     return await fetch(request);
   } catch {
     return paginaOffline();
+  }
+}
+
+/* ---------- precarga del catalogo ----------
+ * Al abrir la tienda el cliente ya tiene los datos de todos los productos, asi que tambien deben poder
+ * verse sin red aunque nunca haya abierto su ficha. La lista sale de /sitemap.xml (todas las categorias
+ * y productos, en los dos idiomas). Se hace como maximo cada 10 minutos para no gastar datos.
+ */
+let ultimaPrecarga = 0;
+const CADA = 10 * 60 * 1000;
+const EN_PARALELO = 4;
+
+async function precargarCatalogo() {
+  if (Date.now() - ultimaPrecarga < CADA) return;
+  ultimaPrecarga = Date.now();
+  try {
+    const xml = await (await fetch('/sitemap.xml', { cache: 'no-store' })).text();
+    const rutas = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)]
+      .map((m) => new URL(m[1]).pathname)
+      .filter((ruta) => /^\/(categoria|producto)\//.test(sinIdioma(ruta)));
+
+    const cache = await caches.open(CACHE_PAGINAS);
+    // Se descargan de 4 en 4 para no saturar al servidor
+    for (let i = 0; i < rutas.length; i += EN_PARALELO) {
+      await Promise.allSettled(
+        rutas.slice(i, i + EN_PARALELO).map(async (ruta) => {
+          const respuesta = await fetch(ruta, { credentials: 'same-origin' });
+          if (respuesta.ok) await cache.put(ruta, respuesta);
+        }),
+      );
+    }
+  } catch {
+    ultimaPrecarga = 0; // sin red o sin sitemap: se reintenta en la siguiente visita
   }
 }
 
