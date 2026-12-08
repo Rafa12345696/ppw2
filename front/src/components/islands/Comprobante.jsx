@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useStore } from '../../store';
 import { graphqlRequest } from '../../api';
 import { dinero, fechaHora, folio as folioDe, METODOS } from '../../formato';
+import FacturaFiscal from './FacturaFiscal';
 
 const QUERY = `
   query($id: ID!) {
@@ -13,7 +14,7 @@ const QUERY = `
       metodoPago
       pagadoEn
       usuario { nombre email }
-      detalles { nombre cantidad precioUnit }
+      detalles { productoId nombre cantidad precioUnit }
       pagos { proveedor estado pagoIdExterno monto moneda }
     }
   }
@@ -140,6 +141,7 @@ export default function Comprobante() {
           Este documento es un comprobante de compra y no tiene validez como factura fiscal (CFDI).
         </p>
       </article>
+      <FacturaFiscal pedido={pedido} />
     </div>
   );
 }

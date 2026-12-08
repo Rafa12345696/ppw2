@@ -3,6 +3,7 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { AppModule } from './../src/app.module.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
+import { BitacoraService } from './../src/bitacora/bitacora.service.js';
 
 // Base de datos falsa: la app arranca completa (GraphQL, MCP, guards) sin conectarse a MongoDB.
 // Cada modelo responde vacio salvo lo que cada prueba necesita.
@@ -53,6 +54,8 @@ describe('Elixir (e2e)', () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(PrismaService)
       .useValue(db)
+      .overrideProvider(BitacoraService)
+      .useValue({ registrar: async () => {} })
       .compile();
 
     app = moduleFixture.createNestApplication();
@@ -80,6 +83,17 @@ describe('Elixir (e2e)', () => {
       .post('/graphql')
       .send({ query: '{ bitacoraPagina { total } }' })
       .expect(200);
+    expect(r.body.errors[0].extensions.code).toBe('UNAUTHENTICATED');
+  });
+
+  it.each([
+    '{ facturaPedido(pedidoId: "65f000000000000000000001") { estado } }',
+    '{ descargarFacturaPedido(pedidoId: "65f000000000000000000001", formato: "xml") }',
+    'mutation { actualizarFacturaPedido(pedidoId: "65f000000000000000000001") { estado } }',
+    'mutation { prepararFacturaPedido(pedidoId: "65f000000000000000000001", configuracion: "{}") { estado } }',
+    'mutation { emitirFacturaPedido(pedidoId: "65f000000000000000000001", receptor: {rfc: "EKU9003173C9", nombre: "Prueba", regimen: "601", codigoPostal: "42501", uso: "G03"}) { estado } }',
+  ])('GraphQL: facturacion exige autenticacion: %s', async (query) => {
+    const r = await request(app.getHttpServer()).post('/graphql').send({ query }).expect(200);
     expect(r.body.errors[0].extensions.code).toBe('UNAUTHENTICATED');
   });
 

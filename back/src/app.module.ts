@@ -18,6 +18,7 @@ import { BitacoraModule } from './bitacora/bitacora.module.js';
 import { McpModule } from './mcp/mcp.module.js';
 import { IdentidadModule } from './identidad/identidad.module.js';
 import { HealthController } from './health.controller.js';
+import { FacturacionModule } from './facturacion/facturacion.module.js';
 import { JWT_SECRET } from './auth/auth.constants.js';
 
 const jwtWs = new JwtService({ secret: JWT_SECRET });
@@ -67,6 +68,7 @@ const jwtWs = new JwtService({ secret: JWT_SECRET });
     BitacoraModule,
     McpModule,
     IdentidadModule,
+    FacturacionModule,
   ],
 })
 export class AppModule {}

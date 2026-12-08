@@ -283,6 +283,16 @@ type SesionIdentidad {
   url: String!
 }
 
+type EstadoFactura {
+  habilitada: Boolean!
+  modo: String!
+  preparada: Boolean!
+  estado: String!
+  uuid: String
+  proveedorId: String
+  configuracion: String
+}
+
 type Query {
   productos(skip: Int = 0, take: Int = 20): [Producto!]!
   productoPorId(id: ID!): Producto
@@ -306,6 +316,8 @@ type Query {
   categoriasAdmin: [CategoriaAdmin!]!
   bitacoraPagina(filtro: FiltroBitacora, pagina: Int, porPagina: Int): BitacoraPagina!
   miVerificacion: EstadoIdentidad!
+  facturaPedido(pedidoId: ID!): EstadoFactura!
+  descargarFacturaPedido(pedidoId: ID!, formato: String!): String!
 }
 
 input FiltroProductos {
@@ -378,6 +390,9 @@ type Mutation {
   eliminarCategoria(id: ID!): Boolean!
   firmarSubidaImagen: FirmaSubida!
   iniciarVerificacion: SesionIdentidad!
+  prepararFacturaPedido(pedidoId: ID!, configuracion: String!): EstadoFactura!
+  emitirFacturaPedido(pedidoId: ID!, receptor: ReceptorFiscalInput!): EstadoFactura!
+  actualizarFacturaPedido(pedidoId: ID!): EstadoFactura!
 }
 
 input CrearProductoInput {
@@ -432,6 +447,14 @@ input ItemPedidoInput {
 input ActualizarUsuarioInput {
   nombre: String
   rol: Rol
+}
+
+input ReceptorFiscalInput {
+  rfc: String!
+  nombre: String!
+  regimen: String!
+  codigoPostal: String!
+  uso: String!
 }
 
 type Subscription {

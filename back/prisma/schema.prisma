@@ -82,6 +82,9 @@ type ItemPedido {
 }
 
 model Pedido {
+  facturaConfig      String?
+  facturaTest        String?
+  facturaLive        String?
   id                 String       @id @default(auto()) @map("_id") @db.ObjectId
   fecha              DateTime     @default(now())
   estado             String       @default("PENDIENTE_PAGO")

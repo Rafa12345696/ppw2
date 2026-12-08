@@ -10,7 +10,8 @@ const t = traductor(lang);
 <Base lang={lang} titulo={t('inicio.titulo')} sinCabecera>
   <div class="contenedor" style="min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding-block: 48px;">
     <div class="pila-lg" style="max-width: 480px; text-align: center; align-items: center;">
-      <span class="logo" style="font-size: 3rem;">elixir</span>
+      <span class="logo" id="logo-secreto" style="font-size: 3rem; cursor: default; user-select: none;">elixir</span>
+      <p id="hola-mundo" hidden style="font-size: 1.25rem;">¡Hola mundo! 👋</p>
       <div class="pila-sm">
         <h1 style="font-size: 1.75rem;">{t('inicio.h1')}</h1>
         <p class="texto-2">{t('inicio.texto')}</p>
@@ -27,3 +28,14 @@ const t = traductor(lang);
     </div>
   </div>
 </Base>
+
+<script>
+  // Huevo de pascua: 3 clics en el logo muestran "¡Hola mundo!"
+  let clics = 0;
+  document.getElementById('logo-secreto')?.addEventListener('click', () => {
+    if (++clics === 3) {
+      const msg = document.getElementById('hola-mundo');
+      if (msg) msg.hidden = false;
+    }
+  });
+</script>
